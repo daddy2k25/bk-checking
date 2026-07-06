@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BK SECURITY CHECK</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    margin:0;
+    background: blue;
+}
+
+.container, .dashboard, .admin{
+    background:white;
+    width:340px;
+    padding:25px;
+    border-radius:15px;
+    text-align:center;
+}
+
+.dashboard, .admin{
+    display:none;
+}
+
+h1{ color:blue; }
+
+input{
+    width:90%;
+    padding:10px;
+    margin:8px 0;
+    border:2px solid blue;
+    border-radius:8px;
+}
+
+button{
+    width:95%;
+    padding:10px;
+    background:blue;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    margin-top:5px;
+}
+
+button:hover{ background:darkblue; }
+
+#status{
+    margin-top:15px;
+    font-weight:bold;
+    color:green;
+}
+
+table{
+    width:100%;
+    margin-top:10px;
+    border-collapse: collapse;
+}
+
+th, td{
+    border:1px solid #ccc;
+    padding:5px;
+    font-size:12px;
+}
+
+.deleteBtn{
+    background:red;
+    padding:5px;
+    font-size:12px;
+}
+
+.deleteBtn:hover{
+    background:darkred;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="container" id="loginBox">
+    <h1>BK SECURITY CHECK</h1>
+
+    <input type="text" id="username" placeholder="User Name">
+    <input type="password" id="password" placeholder="Password">
+    <input type="password" id="pin" placeholder="PIN">
+
+    <button onclick="checkAccount()">CHECK</button>
+
+    <p id="status"></p>
+</div>
+
+<!-- USER DASHBOARD -->
+<div class="dashboard" id="dashboard">
+    <h1>ACCOUNT CHECKED</h1>
+    <p id="welcome"></p>
+    <button onclick="goToLogin()">LOG OUT</button>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="admin" id="adminBox">
+    <h1>ADMIN DASHBOARD</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Password</th>
+                <th>PIN</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="userTable"></tbody>
+    </table>
+
+    <button onclick="goToLogin()">LOG OUT ADMIN</button>
+</div>
+
+<script>
+
+function checkAccount(){
+    let username = document.getElementById("username").value.trim();
+    let password = document.getElementById("password").value.trim();
+    let pin = document.getElementById("pin").value.trim();
+
+    if(!username || !password || !pin){
+        alert("Please fill all fields!");
+        return;
+    }
+
+    // save user
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+    users.push({username, password, pin});
+    localStorage.setItem("users", JSON.stringify(users));
+
+    document.getElementById("status").innerText = "Checking...";
+
+    setTimeout(() => {
+
+        // ADMIN LOGIN
+        if(username === "daddy" && password === "0793" && pin === "123"){
+            openAdmin();
+        } else {
+            showDashboard(username);
+        }
+
+    }, 1200);
+}
+
+function showDashboard(username){
+    hideAll();
+    document.getElementById("dashboard").style.display = "block";
+    document.getElementById("welcome").innerText = "Welcome, " + username + " 👋";
+}
+
+function openAdmin(){
+    hideAll();
+    document.getElementById("adminBox").style.display = "block";
+    loadUsers();
+}
+
+function loadUsers(){
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+    let table = document.getElementById("userTable");
+
+    table.innerHTML = "";
+
+    users.forEach((u, index) => {
+        table.innerHTML += `
+            <tr>
+                <td>${u.username}</td>
+                <td>${u.password}</td>
+                <td>${u.pin}</td>
+                <td><button class="deleteBtn" onclick="deleteUser(${index})">Delete</button></td>
+            </tr>
+        `;
+    });
+}
+
+function deleteUser(index){
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+    users.splice(index, 1);
+    localStorage.setItem("users", JSON.stringify(users));
+    loadUsers();
+}
+
+// ✅ THIS IS THE IMPORTANT PART
+function goToLogin(){
+    hideAll();
+
+    document.getElementById("loginBox").style.display = "block";
+
+    document.getElementById("username").value = "";
+    document.getElementById("password").value = "";
+    document.getElementById("pin").value = "";
+    document.getElementById("status").innerText = "";
+}
+
+function hideAll(){
+    document.getElementById("loginBox").style.display = "none";
+    document.getElementById("dashboard").style.display = "none";
+    document.getElementById("adminBox").style.display = "none";
+}
+
+</script>
+
+</body>
+</html>
